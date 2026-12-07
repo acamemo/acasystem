@@ -1,0 +1,34 @@
+# Banco locale: Home Assistant vero (stessa Core della centrale, 2026.9.4) con l'integrazione demo
+# e Acasystem 0.9.73.24 (la stessa immagine che la centrale installa dal catalogo).
+# Avvio:  docker compose -f progetto/lab-ha/compose.yaml up -d
+# Pulizia completa: docker compose -f progetto/lab-ha/compose.yaml down -v  e cancellare ha-config/.storage
+# Linux: network_mode host serve perché HA veda gli annunci mDNS dei dispositivi (veri o finti).
+name: aca-lab
+services:
+  homeassistant:
+    image: homeassistant/home-assistant:2026.9.4
+    network_mode: host
+    environment:
+      TZ: Europe/Rome
+    volumes:
+      - ./ha-config:/config
+    restart: unless-stopped
+  acasystem:
+    image: ghcr.io/acamemo/acasystem:0.9.73.24
+    network_mode: host
+    environment:
+      ACASYSTEM_VERSION: 0.9.73.24
+      NODE_ENV: production
+      PORT: "3002"
+      DATA_DIR: /app/data
+      TUNET_INTERNAL_HA_URL: http://127.0.0.1:8123
+      TUNET_ENCRYPTION_MODE: "off"
+      TUNET_SERVICE_SECRET_FILE: /app/service-secret/service-identity.json
+    volumes:
+      - aca-data:/app/data
+      - aca-secret:/app/service-secret
+    depends_on: [homeassistant]
+    restart: unless-stopped
+volumes:
+  aca-data:
+  aca-secret:
