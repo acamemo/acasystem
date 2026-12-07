@@ -31,3 +31,9 @@ Nessun dispositivo fisico, nessun abbinamento completo, nessuna prova dell'insta
 ## Ripresa
 
 Per dare la versione al capo: decidere se unire la PR #1 e pubblicare una nuova build, poi ripetere questo banco sulla build nuova e un'installazione con `ACA-System-Setup-0.2.3.exe` su un PC pulito.
+
+## Ripetizione sulla 0.9.73.25 — 2026-12-07
+
+Dopo il merge della PR #1 (restyle Luci, `2083927c`), la pipeline ha pubblicato la candidata banco `v0.9.73.25`; il bundle web pubblicato contiene le classi `is-cell-*` del restyle. Banco ripetuto da zero (configurazione HA azzerata) sui sorgenti `2083927c`, build `ACASYSTEM_VERSION=0.9.73.25`: setup fino a `ready`, WebSocket (120 entità), comandi luce/tapparella/clima con evento, scoperta mDNS e «Aggiungi» fino a `discovery_confirm`, `connection_error` atteso alla conferma: tutti PASS. Nell'app «Trova dispositivi» si apre con «Da collegare (1)», zero errori pagina.
+
+Nota CI: il primo tentativo del job `windows-client` è fallito su `localAppBootstrap.test.ts` («serve soltanto i due endpoint…», 403 invece di 200), non toccato dalla PR. Riprodotto in locale sotto carico anche su `main` precedente (8 su 24 esecuzioni parallele): `/complete` arriva prima che `finish` della risposta dell'archivio imposti `archiveSent`. Un solo rilancio è passato. Una correzione che anticipa `archiveSent` apre un'altra gara (chiusura del server prima di `finish`), quindi non è stata applicata: proposta da valutare.
